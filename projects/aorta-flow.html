@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blood flow through the aorta over a heartbeat · Muhammad Sarfraz</title>
+<meta name="description" content="A pulsing CFD model of blood flow through the aortic arch at 75 beats a minute.">
+<link rel="stylesheet" href="../assets/style.css"></head><body>
+<nav><a class="me" href="../index.html">Muhammad Sarfraz</a><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a><a href="../cv.html">CV</a></nav>
+<main>
+
+<p class="mute" style="margin:28px 0 -24px">Personal project · Mar 2026</p>
+<h1>Blood flow through the aorta over a heartbeat</h1>
+<p class="scope">My own project: a CFD model of blood pulsing through the aortic arch and its three branches at 75 beats a minute.</p>
+<p class="shows"><b>Shows:</b> transient CFD, non-Newtonian fluids, and boundary conditions written in C.</p>
+<section style="border-top:none;padding-top:0"><figure><video class="wide" src="../assets/media/aorta-flow.mp4" poster="../assets/thumbs/aorta.jpg" controls muted loop playsinline preload="metadata"></video><figcaption>Blood velocity over 2.5 heartbeats, in real time. Red is 1.65 m/s.</figcaption></figure></section>
+<section><h2>Result</h2>
+<p>Each beat sends a fast stream up the ascending aorta. At peak flow it runs quickest along the inner curve of the arch, and it slows as it reaches the descending side.</p></section>
+<section><h2>How I did it</h2><ol>
+<li><b>Geometry.</b> I turned an existing surface scan (STL) of an aorta into a solid that could be meshed, with one inlet and four outlets.</li>
+<li><b>The heartbeat.</b> A short C function sets the inlet speed. It climbs from 0.3 to 1.4&nbsp;m/s in the first 30% of each 0.8&nbsp;s beat, then falls back.</li>
+<li><b>Blood, not water.</b> Blood gets thinner the faster it is sheared, so I used the Carreau viscosity model, with a density of 1060&nbsp;kg/m³.</li>
+<li><b>The run.</b> ANSYS Fluent, 129,405 cells, SST k-ω turbulence model, 40 time steps of 0.05&nbsp;s.</li></ol></section>
+<section><h2>Limits</h2>
+<p>The walls are rigid and all four outlets sit at the same steady pressure (100&nbsp;mmHg), while a real aorta stretches and its pressure pulses. There are 16 time steps per beat and one mesh, and I have not compared it with measurements. It shows the flow pattern and is not for clinical use.</p></section>
+<section><div class="links"><a href="sugar-stirring.html">← Swirl or to-and-fro: which stirs sugar in faster?</a><a href="pcm-cooler.html">Personal cooler with a heat-storing PCM box →</a></div></section>
+</main>
+<footer>Muhammad Sarfraz · mechanical engineer · Islamabad, Pakistan. Some analysis code on this site was written with help from Claude (Anthropic); the engineering judgement and the checks are mine.</footer>
+<script src="../assets/site.js"></script>
+</body></html>

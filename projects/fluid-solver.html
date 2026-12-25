@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Writing a 2-D fluid solver in Python · Muhammad Sarfraz</title>
+<meta name="description" content="A 2-D fluid solver in Python that shows vortices shedding behind a cylinder.">
+<link rel="stylesheet" href="../assets/style.css"></head><body>
+<nav><a class="me" href="../index.html">Muhammad Sarfraz</a><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a><a href="../cv.html">CV</a></nav>
+<main>
+
+<p class="mute" style="margin:28px 0 -24px">Personal project · Nov 2025</p>
+<h1>Writing a 2-D fluid solver in Python</h1>
+<p class="scope">My own project: a small fluid solver in Python, to learn what commercial CFD does under the hood. It shows vortices peeling off a cylinder. In the desktop version you can push the flow with the mouse.</p>
+<p class="shows"><b>Shows:</b> numerical methods, and making Python fast enough for live simulation.</p>
+<section style="border-top:none;padding-top:0"><figure><video class="square" src="../assets/media/fluid-wake.mp4" controls muted loop playsinline preload="metadata"></video><figcaption>Flow speed around a cylinder on a 128 × 128 grid. Yellow is fast, purple is slow.</figcaption></figure></section>
+<section><h2>How it works</h2><ol>
+<li><b>Move the fluid.</b> Each step traces every point back along the flow and carries the speed forward.</li>
+<li><b>Keep the volume.</b> Fifty sweeps of a pressure solver remove places where fluid would pile up or vanish.</li>
+<li><b>Make it fast.</b> The inner loops are compiled with Numba.</li></ol>
+<p>The method follows Matthias Müller's "Ten Minute Physics" fluid tutorial.</p></section>
+<section><h2>How I checked it</h2>
+<p>The vortices shed at a steady beat. As a Strouhal number (beat × diameter ÷ speed) it is about 0.18, and doubling the pressure sweeps moved it only to 0.19. Cylinders in open flow give about 0.2.</p>
+<p class="mute">Limits: the solver has no viscosity setting, so the flow has no set Reynolds number, and the jet runs inside a closed box. It is stable when fluid moves about one cell per step.</p></section>
+<section><div class="links"><a href="solar-vgroove.html">← Cooling a solar panel with a V-groove water channel</a><a href="cricket-swing.html">Can a CFD model show cricket reverse swing? →</a></div></section>
+</main>
+<footer>Muhammad Sarfraz · mechanical engineer · Islamabad, Pakistan. Some analysis code on this site was written with help from Claude (Anthropic); the engineering judgement and the checks are mine.</footer>
+<script src="../assets/site.js"></script>
+</body></html>

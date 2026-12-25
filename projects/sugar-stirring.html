@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swirl or to-and-fro: which stirs sugar in faster? · Muhammad Sarfraz</title>
+<meta name="description" content="3-D simulation of sugar grains dissolving in a stirred cup, with my own dissolution code.">
+<link rel="stylesheet" href="../assets/style.css"></head><body>
+<nav><a class="me" href="../index.html">Muhammad Sarfraz</a><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a><a href="../cv.html">CV</a></nav>
+<main>
+
+<p class="mute" style="margin:28px 0 -24px">Personal project · Dec 2026</p>
+<h1>Swirl or to-and-fro: which stirs sugar in faster?</h1>
+<p class="scope">My own project: a 3-D simulation of 11.7&nbsp;g of sugar dissolving in a 681&nbsp;mL cup of hot water, stirred two ways at the same spoon speed.</p>
+<p class="shows"><b>Shows:</b> multiphase CFD, solver code in C, meshing by script, and checking a simulation.</p>
+<section style="border-top:none;padding-top:0"><div class="two">
+<figure><video data-name="Swirl: 18 mm circle, 2.2 turns a second" src="../assets/media/sugar-swirl.mp4" controls muted playsinline preload="metadata"></video><figcaption>Swirl: 18 mm circle, 2.2 turns a second. Half speed.</figcaption></figure>
+<figure><video data-name="To-and-fro: ±22 mm stroke, 2.8 strokes a second" src="../assets/media/sugar-tofro.mp4" controls muted playsinline preload="metadata"></video><figcaption>To-and-fro: ±22 mm stroke, 2.8 strokes a second. Half speed.</figcaption></figure>
+</div></section>
+<section><h2>Result: to-and-fro is faster, swirl is cheaper</h2>
+<p>To-and-fro left the cup evenly sweet in 12&nbsp;s. Swirl was still uneven at 15&nbsp;s, but it used a third of the spoon work.</p>
+<figure><img src="../assets/img/sugar/fig_cov.png" alt="How uneven the sugar is over time for both stirs" loading="lazy"><figcaption>How uneven the dissolved sugar is over time. Below the dashed line the cup is evenly mixed.</figcaption></figure>
+<table><thead><tr><th></th><th>Swirl</th><th>To-and-fro</th></tr></thead><tbody>
+<tr><td>99% of the sugar dissolved</td><td class="n">7.5 s</td><td class="n">6.5 s</td></tr>
+<tr><td>Cup evenly mixed</td><td class="n">not by 15 s</td><td class="n">12 s</td></tr>
+<tr><td>Spoon work to dissolve 99%</td><td class="n">94 mJ</td><td class="n">302 mJ</td></tr></tbody></table></section>
+<section><h2>How I did it</h2><figure><img src="../assets/img/sugar/fig_setup.png" alt="Cup profile, spoon and the two stirring paths" loading="lazy"><figcaption>The cup, spoon and the two stirring paths.</figcaption></figure><ol>
+<li><b>Grains as their own phase.</b> The sugar is a bed of 0.5&nbsp;mm grains. I wrote C code that moves sugar from grains to water at a rate set by how fast water flows past each grain and how sweet that water already is.</li>
+<li><b>A spoon without a moving mesh.</b> The spoon is a region of a fixed mesh that drags liquid and grains along its path. This avoids a slow, fragile moving mesh.</li>
+<li><b>A mesh from a script.</b> A Python script turns the cup's profile into a 44,096-cell mesh. Each run took about 7.5&nbsp;hours on a laptop.</li></ol></section>
+<section><h2>Compared with published measurements</h2>
+<p>I rebuilt a published stirred-tank experiment and compared how the grains spread with height. In two of the three cases the model follows the measurements closely: the average gap is 0.06 and 0.09, where 1 is the tank's average grain concentration.</p>
+<figure><img src="../assets/img/sugar/fig_tank.png" alt="Grain concentration against height in three stirred-tank tests, model line and measured points. The 1600 rpm and 231 micrometre cases agree closely; the 390 micrometre, 1000 rpm case does not." loading="lazy"><figcaption>Model (line) against measurements by Godfrey and Zhu (dots), read from a figure in Oshinowo and Bakker (2002). In the left case, the slowest stirring of the larger grains, the model lifts grains too high (gap 0.47).</figcaption></figure>
+<p>In the cup itself, sugar was conserved to within 0.007% in both runs.</p>
+<p class="mute">Limits: the tank runs used Fluent's default model for how grains spread, and the cup uses another (Burns); one coarse mesh, a flat lid instead of a free surface, one grain size, and runs compared at equal speed, not equal power. Trust the ranking more than the exact seconds.</p>
+</section>
+<section><div class="links"><a href="aorta-flow.html">Blood flow through the aorta over a heartbeat →</a></div></section>
+</main>
+<footer>Muhammad Sarfraz · mechanical engineer · Islamabad, Pakistan. Some analysis code on this site was written with help from Claude (Anthropic); the engineering judgement and the checks are mine.</footer>
+<script src="../assets/site.js"></script>
+</body></html>

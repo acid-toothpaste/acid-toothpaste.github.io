@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cooling a solar panel with a V-groove water channel · Muhammad Sarfraz</title>
+<meta name="description" content="Research internship: built and tested a cooling channel; panel 4.2 °C cooler and 7.95% more power.">
+<link rel="stylesheet" href="../assets/style.css"></head><body>
+<nav><a class="me" href="../index.html">Muhammad Sarfraz</a><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a><a href="../cv.html">CV</a></nav>
+<main>
+
+<p class="mute" style="margin:28px 0 -24px">Research internship · NUST · Jun to Sep 2023</p>
+<h1>Cooling a solar panel with a V-groove water channel</h1>
+<p class="scope">Research internship at NUST, 2023: a water channel behind a solar panel cut its temperature by 4.2&nbsp;°C and raised its power by 7.95%.</p>
+<p class="role"><b>My part:</b> I designed the aluminium heat exchanger with 3&nbsp;mm V-grooves, built the water loop, wired the Arduino logging, and built the CFD model.</p>
+<p class="shows"><b>Shows:</b> building and instrumenting an experiment, and comparing it with CFD.</p>
+
+<section><h2>Result</h2>
+<table><thead><tr><th></th><th>Measured</th><th>CFD</th></tr></thead><tbody>
+<tr><td>Drop in average panel temperature</td><td class="n">4.2 °C</td><td class="n">5.16 °C</td></tr>
+<tr><td>Average power gain</td><td class="n">7.95%</td><td class="n">–</td></tr>
+<tr><td>Best power gain</td><td class="n">16.3%</td><td class="n">–</td></tr></tbody></table>
+<p>The uncooled panel peaked at 57.8&nbsp;°C. The pump pays for itself on panels above about 76&nbsp;W.</p></section>
+<section><h2>How I did it</h2><ol>
+<li><b>Rig.</b> A 40&nbsp;W panel with the channel behind it, a closed water loop at 8.3&nbsp;L/min, and a matching uncooled panel beside it.</li>
+<li><b>Logging.</b> An Arduino logged temperatures, current and flow.</li>
+<li><b>Tests.</b> Eight outdoor tests over two months.</li>
+<li><b>CFD.</b> A model of the channel with the SST k-ω turbulence model on a 7.5 million cell mesh.</li></ol></section>
+<section><h2>How I checked it</h2>
+<p>A matching uncooled panel ran beside the cooled one in every test. The CFD predicted a 5.16&nbsp;°C drop against 4.2&nbsp;°C measured, about 1&nbsp;°C more cooling than the real rig gave.</p>
+<p class="mute">Manuscript: H. Hussain and M. Sarfraz (equal contribution) et al., "Experimental evaluation of a V-type channel for efficiency enhancement of photovoltaic panels." Unpublished, 2023.</p></section>
+<section><div class="links"><a href="hx-inserts.html">← Neural-network design equations for heat exchangers with tube inserts</a><a href="fluid-solver.html">Writing a 2-D fluid solver in Python →</a></div></section>
+</main>
+<footer>Muhammad Sarfraz · mechanical engineer · Islamabad, Pakistan. Some analysis code on this site was written with help from Claude (Anthropic); the engineering judgement and the checks are mine.</footer>
+<script src="../assets/site.js"></script>
+</body></html>

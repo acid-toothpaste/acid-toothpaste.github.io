@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Personal cooler with a heat-storing PCM box · Muhammad Sarfraz</title>
+<meta name="description" content="Final-year project: a one-person cooler that took in 35 °C air and blew it out at 16 °C, with a box that stores waste heat.">
+<link rel="stylesheet" href="../assets/style.css"></head><body>
+<nav><a class="me" href="../index.html">Muhammad Sarfraz</a><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a><a href="../cv.html">CV</a></nav>
+<main>
+
+<p class="mute" style="margin:28px 0 -24px">Final-year project · NUST · 2025</p>
+<h1>Personal cooler with a heat-storing PCM box</h1>
+<p class="scope">A cooler for one person instead of a whole room. In our test it took in air at 35&nbsp;°C and blew it out at 16&nbsp;°C. A box of lauric acid, a phase change material (PCM), stores part of the waste heat.</p>
+<p class="role"><b>My part:</b> I simulated how the PCM melts, calculated the refrigeration cycle pressures, sized the capillary tube in Danfoss DanCap, and made the CAD design.</p>
+<p class="shows"><b>Shows:</b> refrigeration cycle calculations, phase change simulation in COMSOL, component sizing, and CAD.</p>
+<section style="border-top:none;padding-top:0"><figure><video class="wide" data-name="Labelled CAD animation" src="../assets/media/cooler-parts.mp4" poster="../assets/media/cooler-parts.jpg" controls muted playsinline preload="metadata"></video><figcaption>The parts and what each one does (CAD animation, 84 seconds, no sound).</figcaption></figure></section>
+<section><h2>Test results</h2>
+<div class="two"><figure><img src="../assets/img/cooler/air_readings.jpg" alt="Two humidity and temperature meters, one reading 35.2 °C and 27%, the other 15.9 °C and 60%" loading="lazy"><figcaption><b>Air: 35.2&nbsp;°C in, 15.9&nbsp;°C out.</b> Meters at the evaporator inlet and outlet, 26 April 2025.</figcaption></figure><figure><img src="../assets/img/cooler/gauge.jpg" alt="Pressure gauge with the needle a little above 20 psi" loading="lazy"><figcaption><b>Suction pressure: about 26&nbsp;psi.</b> R-134a evaporates near 0&nbsp;°C at this pressure, which is what we designed for.</figcaption></figure></div>
+<h3>Following the refrigerant around the loop</h3>
+<ol class="chain"><li><b style="color:#c8452f">85&nbsp;°C</b><span>leaving the compressor</span></li><li><b style="color:#c4731a">62&nbsp;°C</b><span>leaving the condenser</span></li><li><b style="color:#8a7a1c">41&nbsp;°C</b><span>leaving the PCM box</span></li><li><b style="color:#2f7fc1">1&nbsp;°C</b><span>leaving the evaporator</span></li></ol>
+<p class="mute">Pipe surface temperatures from an infrared thermometer. Copper is hard to read this way, so treat them as approximate.</p>
+<figure><video class="wide" data-name="Test clips" src="../assets/media/cooler-tests.mp4" poster="../assets/media/cooler-tests.jpg" controls muted playsinline preload="metadata"></video><figcaption>Clips from the tests (28 seconds, no sound). In this run the room was at 37.4&nbsp;°C and the supply air at 19.5&nbsp;°C.</figcaption></figure></section>
+<section><h2>What the PCM box does</h2>
+<p>The refrigerant leaves the condenser still hot. It then passes through a finned copper coil packed in 1.5&nbsp;kg of lauric acid, which melts at about 43&nbsp;°C and soaks up heat as it melts. Cooler liquid going into the evaporator can absorb more heat from the air.</p>
+<p>Because the box takes part of the heat, a fan can be slowed down. Our report puts the saving at about 66&nbsp;W, from 298&nbsp;W to 233&nbsp;W. That is one fan's power, worked out from its rated current and not metered.</p>
+<figure><img src="../assets/img/cooler/comsol.jpg" alt="Slices through a serpentine tube coloured by temperature, from 332 K at the inlet to 327 K at the outlet" loading="lazy"><figcaption>COMSOL model of refrigerant in a simplified coil. It cools from about 332&nbsp;K to 327&nbsp;K (59 to 54&nbsp;°C) along the tube.</figcaption></figure></section>
+<section><h2>How we built it</h2>
+<div class="gal"><figure><img src="../assets/img/cooler/fins.jpg" alt="Copper serpentine tube with copper strips fitted across it" loading="lazy"><figcaption><b>1. Coil.</b> Copper fins fitted across a bent copper tube.</figcaption></figure><figure><img src="../assets/img/cooler/leak_test.jpg" alt="Finned coil connected to a pressure gauge" loading="lazy"><figcaption><b>2. Leak test.</b> The finished coil held under pressure.</figcaption></figure><figure><img src="../assets/img/cooler/pcm_fill.jpg" alt="Finned coil inside its metal box, packed with white lauric acid" loading="lazy"><figcaption><b>3. PCM.</b> The coil in its box with the lauric acid.</figcaption></figure><figure><img src="../assets/img/cooler/inside.jpg" alt="Condenser, compressor, capillary tube and insulated evaporator box connected together" loading="lazy"><figcaption><b>4. Assembly.</b> Condenser, compressor, capillary tube and the insulated evaporator box.</figcaption></figure><figure><img src="../assets/img/cooler/finished.jpg" alt="Finished cooler in its casing with a white grille and controls" loading="lazy"><figcaption><b>5. Finished unit.</b> In its casing, with the temperature controller at the front.</figcaption></figure></div>
+<table><tbody>
+<tr><th>Compressor</th><td>150&nbsp;W (1/5&nbsp;hp) rotary, R-134a</td></tr>
+<tr><th>Capillary tube</th><td>0.91&nbsp;mm bore, 2.13&nbsp;m long. Sized in Danfoss DanCap at 0.9&nbsp;mm by 2.5&nbsp;m, then matched to the nearest tube on sale</td></tr>
+<tr><th>Heat store</th><td>1.5&nbsp;kg lauric acid around a finned copper coil</td></tr>
+<tr><th>Control and logging</th><td>STC-100A temperature controller; Arduino with temperature and humidity sensors</td></tr></tbody></table></section>
+<section><p>Team: Hamza Hussain, Muhammad Sarfraz, Ahmed Murtaza, Daniyal Hasnain. Supervisor: Dr Waqas Khalid. Best FYP Award finalist.</p></section>
+<section><div class="links"><a href="aorta-flow.html">← Blood flow through the aorta over a heartbeat</a><a href="hx-inserts.html">Neural-network design equations for heat exchangers with tube inserts →</a></div></section>
+</main>
+<footer>Muhammad Sarfraz · mechanical engineer · Islamabad, Pakistan. Some analysis code on this site was written with help from Claude (Anthropic); the engineering judgement and the checks are mine.</footer>
+<script src="../assets/site.js"></script>
+</body></html>
