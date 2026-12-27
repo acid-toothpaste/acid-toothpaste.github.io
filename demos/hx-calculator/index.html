@@ -1,338 +1,109 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Twisted tape heat exchanger calculator</title>
-<meta name="claude:search" content="An engineering calculator that rates a shell-and-tube heat exchanger with plain tubes, twisted tapes or any of 20 tube inserts from a heat exchanger insert research project (baffles, conical and circular rings, cut and perforated tapes, coils, winglets, propellers). You pick an insert, set flows, temperatures, insert geometry and exchanger geometry and see duty, outlet temperatures, overall heat transfer coefficient and pressure drops, plus a twist ratio sweep and a neural network surrogate checked against the full model. Clean report style in white, black and vermilion.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#111111,#f3ece8);--mute:light-dark(#5b5b5b,#b9aca5);--line:light-dark(#e3e3e3,#3a2e29);--panel:light-dark(#f6f6f6,#1d1512);--acc:light-dark(#ff4a1c,#ff6a40);--acc2:light-dark(#111111,#f3ece8);--warn:light-dark(#a33a00,#ffb08f)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tube insert heat exchanger calculator · Muhammad Sarfraz</title>
+<style>/*theme*/:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15181c);--alt:light-dark(#f4f6f8,#1d2126);--ink:light-dark(#1f2933,#e6e9ed);--mute:light-dark(#5b6670,#a3acb5);--line:light-dark(#dde2e7,#2e343b);--acc:light-dark(#2b5c8a,#7fb0dc);--todo:light-dark(#fff3c4,#4a3f12)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
-h1{font-size:clamp(32px,5.2vw,52px)}h2{font-size:clamp(26px,3.6vw,36px);margin-bottom:12px}
-p{max-width:68ch}
-.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-header{padding:28px 0 8px}
-.lede{color:var(--mute);margin:10px 0 0}
-.flag{display:inline-block;margin-top:12px;padding:6px 10px;border:1px solid var(--acc);border-radius:6px;font-size:14px}
-.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:18px 0 28px}
-@media(min-width:960px){.hero{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
-svg text{fill:var(--ink);font:13px "Instrument Sans",sans-serif}
-.fig{background:var(--panel);border-radius:10px;padding:12px}
-.fig svg{width:100%;height:auto;display:block}
-form{display:grid;gap:14px}
-fieldset{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 14px}
-legend{font-weight:600;margin-bottom:6px;padding:0}
-label{display:grid;gap:3px;font-size:14px;color:var(--mute)}
-input,select{font:16px "Instrument Sans",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px;width:100%}
-input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-button{font:600 15px "Instrument Sans",sans-serif;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
-button.on{background:var(--ink);color:var(--bg)}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-details{border-top:1px solid var(--line);padding-top:10px}
-summary{cursor:pointer;font-weight:600;min-height:32px}
-details fieldset{margin-top:10px}
-.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px;background:var(--line);border-radius:10px;overflow:hidden}
-.big div{background:var(--bg);padding:14px}
-.big b{display:block;font:800 clamp(28px,4vw,40px)/1 "Sofia Sans Condensed",sans-serif}
-.big span{font-size:14px;color:var(--mute)}
-.big em{font-style:normal;color:var(--acc);font-size:14px;font-weight:600}
-.notes{margin:10px 0 0;padding:0;list-style:none;color:var(--warn);font-size:14px}
-section{padding:34px 0;border-top:1px solid var(--line)}
-.bars{display:grid;gap:14px}
-.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:4px 12px;align-items:center}
-.bar .t{grid-row:span 3;font-weight:600}
-.bar .tr{height:24px;display:flex;align-items:center;gap:8px;font-size:14px}
-.bar .tr i{display:block;height:100%;border-radius:3px;background:var(--mute)}
-.bar .tr.x i{background:var(--acc)}
-.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
-@media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-weight:600}
-td.n{font-variant-numeric:tabular-nums;text-align:right}
-pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
-.key{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin-top:6px}
-.key i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
-tr.cur td{background:var(--panel);font-weight:600}.chk{font-size:12px;color:var(--warn);border:1px solid currentColor;border-radius:3px;padding:0 4px;font-weight:500}
-footer{padding:24px 0 40px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
-</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
-<body>
-<div class="wrap">
-<header>
-<h1>Tube inserts: how much heat, at what pressure cost</h1>
-<p class="lede">Rate a water-to-water shell-and-tube heat exchanger with plain tubes, a classic twisted tape or any of 20 inserts from my MATLAB models, with a Bell-Delaware shell side for 30°, 45° or 90° tube layouts. Every result updates as you type.</p>
-<p class="flag">The 20 inserts use the Nu and f fits from the original MATLAB scripts, with two fixes: tube-side Re in place of shell-side Re, and no 8.865 factor on the tube coefficient. The f fits are Darcy friction factors.</p>
-</header>
-
-<div class="hero">
-<div>
-<form id="f" autocomplete="off">
-<div class="row" id="presets" aria-label="Presets"></div>
-<fieldset><legend>Tube insert</legend>
-<label>Insert<select id="insert"><option value="none">None (plain tube)</option><option value="twisted_tape">Twisted tape (Manglik and Bergles)</option></select></label>
-<label class="tt">Twist ratio y = H/d<input id="y" type="number" step="0.1" min="1.5" max="20"></label>
-<label class="tt">Tape thickness, mm<input id="t_mm" type="number" step="0.1" min="0.1" max="3"></label>
-<span id="geom" style="display:contents"></span>
-<label id="ftype-l">Insert f read as<select id="f_type"><option value="darcy">Darcy</option><option value="fanning">Fanning</option></select></label>
-</fieldset>
-<fieldset><legend>Shell side</legend>
-<label>Method<select id="shell_method"><option value="bell_delaware">Bell-Delaware</option><option value="kern">Kern</option></select></label>
-<label>Tube layout<select id="angle"><option value="30">30° triangular</option><option value="45">45° rotated square</option><option value="90">90° square</option></select></label>
-</fieldset>
-<fieldset><legend>Streams (water)</legend>
-<label>Tube flow, kg/s<input id="m_t" type="number" step="0.5" min="0.1"></label>
-<label>Tube inlet, °C<input id="Tt_in" type="number" step="1" min="1" max="99"></label>
-<label>Shell flow, kg/s<input id="m_s" type="number" step="0.5" min="0.1"></label>
-<label>Shell inlet, °C<input id="Ts_in" type="number" step="1" min="1" max="99"></label>
-</fieldset>
-<details><summary>Geometry and fouling</summary>
-<fieldset>
-<label>Tubes<input id="Nt" type="number" step="1" min="1"></label>
-<label>Tube passes<select id="passes"><option>1</option><option>2</option><option>4</option><option>6</option></select></label>
-<label>Tube length, m<input id="L" type="number" step="0.1" min="0.3"></label>
-<label>Tube ID, mm<input id="di_mm" type="number" step="0.1" min="3"></label>
-<label>Tube OD, mm<input id="do_mm" type="number" step="0.01" min="4"></label>
-<label>Wall k, W/m·K<input id="kw" type="number" step="1" min="1"></label>
-<label>Pitch, mm<input id="Pt_mm" type="number" step="0.1" min="5"></label>
-<label>Shell ID, mm<input id="Ds_mm" type="number" step="1" min="50"></label>
-<label>Baffle spacing, mm<input id="B_mm" type="number" step="5" min="20"></label>
-<label>Baffle cut, % of shell ID<input id="cut_pc" type="number" step="1" min="15" max="45"></label>
-<label>Shell-to-bundle clearance, mm<input id="dbb_mm" type="number" step="1" min="1"></label>
-<label>Fouling inside, m²K/kW<input id="Rfi_k" type="number" step="0.01" min="0"></label>
-<label>Fouling outside, m²K/kW<input id="Rfo_k" type="number" step="0.01" min="0"></label>
-</fieldset>
-</details>
-<div class="row"><button type="button" id="reset">Reset to defaults</button></div>
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:920px;margin:auto;padding:0 20px 48px}
+nav{max-width:920px;margin:auto;padding:16px 20px 0;display:flex;gap:18px;flex-wrap:wrap;font-size:15px}
+nav a{color:var(--mute);text-decoration:none}nav a:hover{color:var(--acc)}
+nav .me{color:var(--ink);font-weight:600;margin-right:auto}
+h1{font-size:clamp(28px,4.2vw,40px);line-height:1.15;margin:36px 0 10px;font-weight:700}
+h2{font-size:20px;margin:0 0 12px;font-weight:600}
+h3{font-size:17px;margin:0 0 4px;font-weight:600}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--acc)}
+section{padding:28px 0;border-top:1px solid var(--line)}
+.scope{font-size:18px;max-width:64ch}
+.role{border-left:3px solid var(--acc);padding:2px 0 2px 12px;margin:0 0 12px}
+.shows{color:var(--mute);margin-bottom:20px}
+.badge{display:inline-block;font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:640px){.two{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0 0 16px}figure img,figure svg{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;background:#fff}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+video{width:100%;aspect-ratio:4/3;display:block;border-radius:8px;background:var(--alt);border:1px solid var(--line)}
+.slot{aspect-ratio:4/3;display:grid;place-items:center;border:1px dashed var(--line);border-radius:8px;background:var(--alt);color:var(--mute);font-size:15px;text-align:center;padding:12px}
+table{border-collapse:collapse;width:100%;margin:8px 0 18px;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600}td.n{font-variant-numeric:tabular-nums}
+ol,ul{padding-left:22px;margin:0}li{margin:0 0 10px;max-width:68ch}
+.mute{color:var(--mute);font-size:15px}
+.links{display:flex;flex-wrap:wrap;gap:16px}.links a{font-weight:600}
+.todo{background:var(--todo);border-radius:3px;padding:0 3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.card{display:block;border:1px solid var(--line);border-radius:8px;overflow:hidden;color:inherit;text-decoration:none;background:var(--bg)}
+.card:hover{border-color:var(--acc)}
+.card .thumb{aspect-ratio:16/10;background:#fff;border-bottom:1px solid var(--line);display:grid;place-items:center;overflow:hidden}
+.card .thumb img,.card .thumb svg{width:100%;height:100%;object-fit:contain}
+.card .thumb.empty{background:var(--alt);color:var(--mute);font-size:14px}
+.card .txt{padding:12px 14px}
+.card p{font-size:15px;margin:0 0 6px}
+.card .sk{font-size:13px;color:var(--mute);margin:0}
+.cv dt{font-weight:600}.cv dd{margin:0 0 12px}
+footer{max-width:920px;margin:auto;padding:0 20px 32px;color:var(--mute);font-size:14px}
+.calc{display:grid;gap:18px;margin:12px 0 18px}
+.calc fieldset{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 14px}
+.calc legend{font-weight:600;padding:0 6px}
+.calc label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+.calc .sub{display:contents}
+.calc input,.calc select{font:16px system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:44px;width:100%}
+.calc input:disabled{opacity:.45}
+.calc button{font:600 15px system-ui,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--alt);color:var(--ink);border-radius:6px;cursor:pointer}
+.res td.n{text-align:right}.res th:not(:first-child){text-align:right}
+#hx-rank td.n{text-align:right}#hx-rank tr.cur td{font-weight:600;color:var(--acc)}
+.scroll{overflow-x:auto}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style></head><body>
+<nav><a class="me" href="../../index.html">Muhammad Sarfraz</a><a href="../../projects/hx-inserts.html">Back to the project</a></nav>
+<main>
+<section id="calculator"><h1>Tube insert heat exchanger calculator</h1>
+<p class="mute">Water on both sides. Results update as you type.</p>
+<form id="hx-form" class="calc" autocomplete="off">
+<fieldset><legend>Insert</legend>
+<label>Insert<select id="hx-insert"><option value="none">Plain tube (no insert)</option><option value="twisted_tape">Twisted tape</option></select></label>
+<label>Twist ratio, y<input id="hx-y" type="number" step="any"></label>
+<div id="hx-geom" class="sub"></div></fieldset>
+<fieldset><legend>Flows</legend>
+<label>Tube flow, kg/s<input id="hx-mt" type="number" step="any"></label>
+<label>Tube inlet, °C<input id="hx-tti" type="number" step="any"></label>
+<label>Shell flow, kg/s<input id="hx-ms" type="number" step="any"></label>
+<label>Shell inlet, °C<input id="hx-tsi" type="number" step="any"></label></fieldset>
+<fieldset><legend>Tubes</legend>
+<label>Number of tubes<input id="hx-nt" type="number" step="1"></label>
+<label>Tube passes<select id="hx-passes"><option>1</option><option>2</option><option>4</option><option>6</option></select></label>
+<label>Tube length, m<input id="hx-L" type="number" step="any"></label>
+<label>Tube inside diameter, mm<input id="hx-di" type="number" step="any"></label>
+<label>Tube outside diameter, mm<input id="hx-do" type="number" step="any"></label>
+<label>Tube pitch, mm<input id="hx-pt" type="number" step="any"></label>
+<label>Tube layout<select id="hx-angle"><option value="30">30° triangular</option><option value="45">45° rotated square</option><option value="90">90° square</option></select></label></fieldset>
+<fieldset><legend>Shell</legend>
+<label>Shell inside diameter, mm<input id="hx-ds" type="number" step="any"></label>
+<label>Baffle spacing, mm<input id="hx-b" type="number" step="any"></label>
+<label>Baffle cut, % of shell diameter<input id="hx-cut" type="number" step="any"></label>
+<label>Fouling inside, m²K/kW<input id="hx-rfi" type="number" step="any"></label>
+<label>Fouling outside, m²K/kW<input id="hx-rfo" type="number" step="any"></label>
+<label>Tape thickness, mm<input id="hx-t" type="number" step="any"></label>
+<label>Tube wall conductivity, W/m·K<input id="hx-kw" type="number" step="any"></label></fieldset>
+<p><button type="button" id="hx-reset">Reset to defaults</button></p>
 </form>
-</div>
-<div>
-<div class="fig"><svg id="pic" viewBox="0 0 700 300" role="img" aria-label="Shell-and-tube heat exchanger with a twisted tape inside one tube">
-<rect x="70" y="70" width="560" height="160" rx="22" fill="none" stroke="currentColor" stroke-width="2"/>
-<g stroke="currentColor" stroke-width="1" opacity=".45" id="baffles"></g>
-<rect x="70" y="128" width="560" height="44" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
-<path id="tape" fill="var(--acc)" stroke="none"/>
-<line x1="20" y1="150" x2="64" y2="150" stroke="var(--acc)" stroke-width="3" marker-end="url(#a1)"/>
-<line x1="636" y1="150" x2="684" y2="150" stroke="var(--acc)" stroke-width="3" marker-end="url(#a1)"/>
-<line x1="140" y1="30" x2="140" y2="66" stroke="currentColor" stroke-width="3" marker-end="url(#a2)"/>
-<line x1="560" y1="234" x2="560" y2="272" stroke="currentColor" stroke-width="3" marker-end="url(#a2)"/>
-<defs><marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker>
-<marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
-<text x="20" y="138" id="lt_in"></text><text x="636" y="138" id="lt_out"></text>
-<text x="152" y="44" id="ls_in"></text><text x="572" y="262" id="ls_out"></text>
-<text x="80" y="200" id="lpitch"></text>
-</svg></div>
-<div class="big" id="kpi" style="margin-top:14px"></div>
-<ul class="notes" id="notes"></ul>
-</div>
-</div>
-
-<section>
-<h2 id="cmp-h">Plain tubes against the insert at these conditions</h2>
-<p class="lede" id="cmp-p"></p>
-<div class="bars" id="bars" style="margin-top:16px"></div>
-<h2 style="margin-top:34px">Tube layout: 30°, 45° or 90°</h2>
-<p class="lede" id="lay-p"></p>
-<div class="bars" id="lay" style="margin-top:16px"></div>
-</section>
-
-<section>
-<h2>All 21 inserts at these conditions</h2>
-<p class="lede" id="all-p">Each insert at its mid-range geometry, with your flows, temperatures and exchanger. TEF = (Nu/Nu₀)/(f/f₀)^⅓ against the smooth-tube fits from the same scripts; above 1 means a net gain at equal pumping power.</p>
-<div class="scroll"><table class="stack" id="all"><thead><tr><th>Insert</th><th>Duty, kW</th><th>Nu/Nu₀</th><th>f/f₀</th><th>TEF</th><th>Tube ΔP, kPa</th><th>TEF in paper</th></tr></thead><tbody></tbody></table></div>
-<p id="t3-p" style="margin-top:14px"></p>
-</section>
-
-<section>
-<div class="cols">
-<div>
-<h2>Tighter twist: more heat, much more friction</h2>
-<p class="lede">The classic twisted tape, as ratios against a plain tube at the same flow, across twist ratio y from 2.5 to 10. Performance evaluation criterion PEC = (Nu/Nu₀)/(f/f₀)^⅓; above 1 means a net gain at equal pumping power.</p>
-<svg id="sweep" style="width:100%;height:300px;display:block;margin-top:10px" role="img" aria-label="Nusselt ratio, friction ratio and PEC against twist ratio"></svg>
-<div class="key"><span><i style="background:var(--acc)"></i>Nu/Nu₀</span><span><i style="background:var(--mute)"></i>f/f₀</span><span><i style="background:var(--ink)"></i>PEC</span></div>
-</div>
-<div>
-<h2>All results</h2>
-<div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Quantity</th><th>Plain</th><th id="tbl-h">Insert</th></tr></thead><tbody></tbody></table></div>
-</div>
-</div>
-</section>
-
-<section>
-<h2>The full model, compressed into one equation</h2>
-<p>Latin Hypercube samples of four inputs (tube flow 10 to 20 kg/s, shell flow 2 to 8 kg/s, twist ratio 2.5 to 10, shell inlet 60 to 90 °C) were rated with the full model above. A single hidden layer of 6 tanh neurons was then fitted to each output, which turns the network into one closed-form equation. The other inputs stay at their defaults.</p>
-<div class="big" id="ann-acc" style="margin:16px 0"></div>
-<p id="ann-live" class="lede"></p>
-<details><summary>The closed-form equation</summary>
-<p>With each input scaled to x̂ = 2(x − lo)/(hi − lo) − 1, and output scaled by its log mean μ and log spread σ:</p>
-<pre><code>ŷ = exp( σ · ( b₂ + Σⱼ w₂ⱼ · tanh( b₁ⱼ + Σᵢ W₁ⱼᵢ x̂ᵢ ) ) + μ )</code></pre>
-<p>The 37 fitted constants for each output are listed below.</p>
-<div class="scroll"><pre id="ann-w"></pre></div>
-</details>
-</section>
-
-<section>
-<h2>Method and limits</h2>
-<div class="cols">
-<div>
-<table><tbody>
-<tr><th>Tube side, 20 inserts</th><td>Power-law fits Nu = C₁Re^a₁Pr^b₁∏gᶜ and f = C₂Re^a₂∏gᵈ from my original MATLAB scripts. Re is the tube-side value; the scripts pass the shell-side Re, which is corrected here. Their 8.865 factor on the tube coefficient has no stated source and is left out. The f fits are Darcy friction factors, consistent with the scripts' smooth-tube fit 0.184 Re^-0.2; a Fanning reading stays available for comparison and makes the tube friction loss four times larger.</td></tr>
-<tr><th>Tube side, twisted tape</th><td>Manglik and Bergles (1993) turbulent twisted tape correlations for Nu and Fanning f, Re on inside diameter and empty-tube velocity.</td></tr>
-<tr><th>Tube side, plain</th><td>Gnielinski with the Filonenko friction factor, as in the manuscript; Nu = 3.66 when laminar.</td></tr>
-<tr><th>Baseline for ratios</th><td>For the 20 inserts, the scripts' own smooth-tube fits: Dittus-Boelter and 0.184 Re^-0.2. For the classic tape, Dittus-Boelter and Blasius, the forms Manglik and Bergles build on.</td></tr>
-<tr><th>Shell side</th><td>Bell-Delaware with Taborek ideal tube bank coefficients for 30°, 45° and 90° layouts (Kakaç and Liu; Shah and Sekulić), with baffle cut and leakage corrections Jc and Jl. Bundle bypass and unequal end spacing are set to 1, as in the manuscript. Kern is available for comparison.</td></tr>
-<tr><th>Exchanger</th><td>ε-NTU: counterflow for one tube pass (the manuscript's single shell, single pass case), TEMA E for even passes.</td></tr>
-<tr><th>Water</th><td>CoolProp 8.1.0 table, 1 to 99 °C at 1 atm, properties at mean bulk temperature.</td></tr>
+<table class="res"><thead><tr><th></th><th>Plain tube</th><th id="hx-col">With insert</th></tr></thead><tbody>
+<tr><td>Heat duty, kW</td><td class="n" id="hx-p-Q_kW"></td><td class="n" id="hx-i-Q_kW"></td></tr>
+<tr><td>Tube outlet, °C</td><td class="n" id="hx-p-Tt_out"></td><td class="n" id="hx-i-Tt_out"></td></tr>
+<tr><td>Shell outlet, °C</td><td class="n" id="hx-p-Ts_out"></td><td class="n" id="hx-i-Ts_out"></td></tr>
+<tr><td>Overall U, W/m²K</td><td class="n" id="hx-p-U_o"></td><td class="n" id="hx-i-U_o"></td></tr>
+<tr><td>Outside area, m²</td><td class="n" id="hx-p-A_o"></td><td class="n" id="hx-i-A_o"></td></tr>
+<tr><td>Tube pressure drop, kPa</td><td class="n" id="hx-p-dP_t_kPa"></td><td class="n" id="hx-i-dP_t_kPa"></td></tr>
+<tr><td>Shell pressure drop, kPa</td><td class="n" id="hx-p-dP_s_kPa"></td><td class="n" id="hx-i-dP_s_kPa"></td></tr>
+<tr><td>Heat transfer gain, Nu/Nu₀</td><td class="n" id="hx-p-Nu_ratio"></td><td class="n" id="hx-i-Nu_ratio"></td></tr>
+<tr><td>Friction penalty, f/f₀</td><td class="n" id="hx-p-f_ratio"></td><td class="n" id="hx-i-f_ratio"></td></tr>
+<tr><td>TEF (above 1 = net gain)</td><td class="n" id="hx-p-PEC"></td><td class="n" id="hx-i-PEC"></td></tr>
 </tbody></table>
-</div>
-<div>
-<p><b>Checked so far.</b> Eighteen automated tests, including all 20 inserts closing the energy balance, the tube-side Re and no 8.865 factor, the Darcy and Fanning switch, the geometry exponents acting in the right direction, the 90° Bell-Delaware coefficients against the manuscript's table and physical ranges for Jc and Jl, plus the water table against CoolProp within 0.2%, Gnielinski and the TEMA E effectiveness against an independent library, the twisted tape equations reduce to the half-tube limit as the tape straightens, Kern pressure drop within 15% of an independent implementation, and the energy balance closes for the classic tape. This page runs the same code as the tested Python model to within 1 part in 10¹⁵.</p>
-<p><b>Not yet checked.</b> The scripts give no valid Re range for any insert, and the geometry ranges are only their sampling ranges. Five inserts with known script problems were left out: counter-helical tape, propeller swirl generator, coiled equilateral triangle and both perforated tapes. The ranking agrees only loosely with the paper's Table 3 (see above). Wall viscosity correction is taken as 1, bypass and leakage streams are ignored, and the twisted tape correlation applies only for Re above 10,000.</p>
-</div>
-</div>
+<p id="hx-msg" class="mute" role="status"></p>
+<h3>All inserts, best TEF first</h3>
+<div class="scroll"><table id="hx-rank"><thead><tr><th>Insert</th><th>Duty, kW</th><th>TEF</th><th>Tube ΔP, kPa</th></tr></thead><tbody></tbody></table></div>
 </section>
-</div>
-<footer><div class="wrap">Results are for comparing designs, not for sizing equipment without checking against measured or vendor data.</div></footer>
-
-<script>
-const WATER={"T":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99],"rho":[999.902,999.943,999.967,999.975,999.967,999.943,999.904,999.851,999.784,999.702,999.608,999.5,999.38,999.247,999.103,998.946,998.778,998.599,998.408,998.207,997.995,997.773,997.541,997.299,997.048,996.786,996.516,996.236,995.947,995.649,995.343,995.028,994.705,994.373,994.033,993.685,993.33,992.966,992.595,992.216,991.83,991.437,991.036,990.628,990.213,989.791,989.362,988.926,988.484,988.035,987.579,987.117,986.649,986.174,985.693,985.206,984.712,984.213,983.707,983.196,982.678,982.155,981.626,981.091,980.551,980.005,979.453,978.896,978.333,977.765,977.191,976.612,976.028,975.438,974.843,974.243,973.637,973.027,972.411,971.79,971.165,970.534,969.898,969.257,968.611,967.961,967.305,966.645,965.98,965.31,964.635,963.955,963.271,962.582,961.888,961.189,960.486,959.778,959.066],"cp":[4216.11,4213.02,4210.16,4207.5,4205.04,4202.75,4200.63,4198.67,4196.85,4195.16,4193.6,4192.16,4190.82,4189.59,4188.46,4187.42,4186.46,4185.58,4184.78,4184.05,4183.39,4182.78,4182.24,4181.75,4181.31,4180.93,4180.59,4180.29,4180.04,4179.82,4179.64,4179.5,4179.39,4179.31,4179.26,4179.24,4179.24,4179.28,4179.33,4179.41,4179.52,4179.64,4179.79,4179.96,4180.14,4180.35,4180.57,4180.81,4181.07,4181.34,4181.63,4181.94,4182.26,4182.6,4182.96,4183.33,4183.71,4184.11,4184.52,4184.95,4185.4,4185.86,4186.33,4186.82,4187.32,4187.84,4188.37,4188.92,4189.49,4190.07,4190.66,4191.27,4191.9,4192.54,4193.2,4193.88,4194.57,4195.28,4196.01,4196.75,4197.52,4198.29,4199.09,4199.91,4200.74,4201.6,4202.47,4203.36,4204.27,4205.21,4206.16,4207.13,4208.12,4209.14,4210.17,4211.23,4212.31,4213.41,4214.53],"mu":[0.00173102,0.00167352,0.00161901,0.00156729,0.00151817,0.00147148,0.00142704,0.00138472,0.00134438,0.0013059,0.00126915,0.00123404,0.00120047,0.00116834,0.00113757,0.00110808,0.00107981,0.00105267,0.00102662,0.0010016,0.000977537,0.000954396,0.000932126,0.000910682,0.000890022,0.000870109,0.000850906,0.000832378,0.000814493,0.000797222,0.000780535,0.000764407,0.000748811,0.000733725,0.000719126,0.000704992,0.000691304,0.000678042,0.000665189,0.000652729,0.000640644,0.000628919,0.000617541,0.000606496,0.000595769,0.00058535,0.000575226,0.000565386,0.00055582,0.000546516,0.000537467,0.000528661,0.000520091,0.000511748,0.000503625,0.000495712,0.000488004,0.000480493,0.000473172,0.000466035,0.000459076,0.000452289,0.000445668,0.000439208,0.000432903,0.000426749,0.000420741,0.000414875,0.000409145,0.000403548,0.00039808,0.000392736,0.000387513,0.000382408,0.000377416,0.000372534,0.00036776,0.00036309,0.000358521,0.000354051,0.000349675,0.000345393,0.0003412,0.000337095,0.000333075,0.000329139,0.000325282,0.000321504,0.000317803,0.000314175,0.00031062,0.000307135,0.000303719,0.00030037,0.000297085,0.000293864,0.000290705,0.000287606,0.000284565],"k":[0.558183,0.560662,0.563089,0.565465,0.567794,0.570076,0.572314,0.574509,0.576663,0.578777,0.580854,0.582893,0.584897,0.586866,0.588802,0.590705,0.592577,0.594418,0.59623,0.598012,0.599767,0.601494,0.603194,0.604868,0.606516,0.608139,0.609738,0.611313,0.612864,0.614392,0.615898,0.617381,0.618842,0.620282,0.6217,0.623098,0.624475,0.625832,0.627169,0.628486,0.629783,0.631062,0.632321,0.633561,0.634783,0.635987,0.637172,0.63834,0.639489,0.640621,0.641735,0.642832,0.643912,0.644975,0.646021,0.64705,0.648062,0.649058,0.650037,0.651,0.651947,0.652878,0.653793,0.654692,0.655575,0.656443,0.657295,0.658131,0.658952,0.659758,0.660549,0.661324,0.662085,0.662831,0.663561,0.664277,0.664978,0.665665,0.666337,0.666994,0.667637,0.668266,0.668881,0.669481,0.670067,0.670639,0.671197,0.671742,0.672272,0.672789,0.673291,0.673781,0.674256,0.674718,0.675167,0.675602,0.676024,0.676433,0.676828]};
-
-const INSERTS={"straight_baffles":{"name":"Straight baffles","group":"Baffles","C1":0.054,"a1":0.8,"b1":0.4,"C2":2.589,"a2":-0.096,"params":[{"id":"PD","label":"Pitch / diameter, P/D","c":-0.206,"d":-0.493,"min":1,"max":2,"default":1.5,"kind":"ratio"}],"flag":""},"straight_alt_baffles":{"name":"Straight alternate baffles","group":"Baffles","C1":0.06,"a1":0.798,"b1":0.4,"C2":4.131,"a2":-0.096,"params":[{"id":"PD","label":"Pitch / diameter, P/D","c":-0.349,"d":-0.891,"min":1,"max":2,"default":1.5,"kind":"ratio"}],"flag":""},"straight_cross_baffles":{"name":"Straight cross baffles","group":"Baffles","C1":0.072,"a1":0.796,"b1":0.4,"C2":10.988,"a2":-0.095,"params":[{"id":"PD","label":"Pitch / diameter, P/D","c":-0.342,"d":-0.855,"min":1,"max":2,"default":1.5,"kind":"ratio"}],"flag":""},"twisted_baffles":{"name":"Twisted baffles","group":"Baffles","C1":0.074,"a1":0.79,"b1":0.4,"C2":0.856,"a2":-0.098,"params":[{"id":"PD","label":"Pitch / diameter, P/D","c":-0.313,"d":-0.737,"min":1,"max":2,"default":1.5,"kind":"ratio"}],"flag":""},"alt_twisted_baffles_k":{"name":"Alternate twisted baffles K","group":"Baffles","C1":0.075,"a1":0.799,"b1":0.4,"C2":0.895,"a2":-0.093,"params":[{"id":"PD","label":"Pitch / diameter, P/D","c":-0.249,"d":-0.669,"min":1,"max":2,"default":1.5,"kind":"ratio"}],"flag":""},"twisted_cross_baffles":{"name":"Twisted cross baffles","group":"Baffles","C1":0.093,"a1":0.797,"b1":0.4,"C2":1.414,"a2":-0.096,"params":[{"id":"PD","label":"Pitch / diameter, P/D","c":-0.403,"d":-1.036,"min":1,"max":2,"default":1.5,"kind":"ratio"}],"flag":""},"co_helical_tt":{"name":"Co-helically twisted tape","group":"Twisted tapes","C1":0.047,"a1":0.793,"b1":0.4,"C2":6.24,"a2":-0.298,"params":[{"id":"pD","label":"Pitch / diameter, p/D","c":-0.179,"d":-1.447,"min":1,"max":2,"default":1.5,"kind":"ratio"}],"flag":""},"cd_conical":{"name":"Converging-diverging conical rings","group":"Conical rings","C1":0.1986,"a1":0.586,"b1":0.4,"C2":1.038,"a2":-0.23,"params":[{"id":"dD","label":"Ring throat / tube diameter, d/D","c":-1.34,"d":-4.58,"min":0.5,"max":0.7,"default":0.6,"kind":"ratio"}],"flag":""},"conv_conical":{"name":"Converging conical rings","group":"Conical rings","C1":0.09155,"a1":0.655,"b1":0.4,"C2":1.12,"a2":-0.258,"params":[{"id":"dD","label":"Ring throat / tube diameter, d/D","c":-1.31,"d":-4.4,"min":0.5,"max":0.7,"default":0.6,"kind":"ratio"}],"flag":""},"div_conical":{"name":"Diverging conical rings","group":"Conical rings","C1":0.863,"a1":0.459,"b1":0.4,"C2":12.52,"a2":-0.42,"params":[{"id":"dD","label":"Ring throat / tube diameter, d/D","c":-1.32,"d":-4.31,"min":0.5,"max":0.7,"default":0.6,"kind":"ratio"}],"flag":""},"circular_rings":{"name":"Circular rings","group":"Rings","C1":0.0895,"a1":0.767,"b1":0.4,"C2":0.994,"a2":-0.093,"params":[{"id":"lD","label":"Ring spacing / diameter, l/D","c":-0.418,"d":-0.418,"min":1,"max":2,"default":1.5,"kind":"ratio"}],"flag":""},"cr_tt":{"name":"Circular rings and twisted tapes","group":"Rings","C1":0.326,"a1":0.724,"b1":0.4,"C2":13.99,"a2":-0.202,"params":[{"id":"lD","label":"Ring spacing / diameter, l/D","c":-0.475,"d":-0.927,"min":1,"max":2,"default":1.5,"kind":"ratio"},{"id":"yW","label":"Twist ratio, y/W","c":-0.406,"d":-0.619,"min":3,"max":5,"default":4.0,"kind":"ratio"}],"flag":""},"crsqtt":{"name":"Counter-rotating square-cut tapes","group":"Square-cut tapes","C1":0.0933,"a1":0.722,"b1":0.4,"C2":1.81,"a2":-0.231,"params":[{"id":"sY","label":"Cut depth / twist length, s/Y","c":-0.054,"d":-0.053,"min":0.5,"max":2,"default":1.25,"kind":"ratio"}],"flag":""},"corsqtt":{"name":"Co-rotating square-cut tapes","group":"Square-cut tapes","C1":0.152,"a1":0.678,"b1":0.4,"C2":1.458,"a2":-0.222,"params":[{"id":"sY","label":"Cut depth / twist length, s/Y","c":-0.039,"d":-0.052,"min":0.5,"max":2,"default":1.25,"kind":"ratio"}],"flag":""},"crossrsqtt":{"name":"Cross-rotating square-cut tapes","group":"Square-cut tapes","C1":0.565,"a1":0.543,"b1":0.4,"C2":1.93,"a2":-0.24,"params":[{"id":"sY","label":"Cut depth / twist length, s/Y","c":-0.053,"d":-0.041,"min":0.5,"max":2,"default":1.25,"kind":"ratio"}],"flag":""},"cw_separate":{"name":"Clockwise twisted tapes placed separately","group":"Twisted tapes","C1":0.598417,"a1":0.745064,"b1":0.39,"C2":83.70924,"a2":-0.305268,"params":[{"id":"PD","label":"Pitch / diameter, P/D","c":-0.268374,"d":-0.388,"min":1,"max":3,"default":2.0,"kind":"ratio"},{"id":"aD","label":"Gap / diameter, a/D","c":0.813205,"d":1.319018,"min":0.0714,"max":0.0892,"default":0.0803,"kind":"ratio"}],"flag":""},"d_coil_tt":{"name":"D coil and twisted tape","group":"Coils","C1":0.197,"a1":0.708,"b1":0.4,"C2":12.313,"a2":-0.232,"params":[{"id":"Y","label":"Twist ratio, Y","c":-0.244,"d":-0.302,"min":3,"max":4,"default":3.5,"kind":"ratio"}],"flag":""},"di_coil_tt":{"name":"DI coil and twisted tape","group":"Coils","C1":0.186,"a1":0.713,"b1":0.4,"C2":22.366,"a2":-0.277,"params":[{"id":"Y","label":"Twist ratio, Y","c":-0.249,"d":-0.449,"min":3,"max":4,"default":3.5,"kind":"ratio"}],"flag":""},"pdwvg":{"name":"Perforated delta winglet vortex generators","group":"Vortex generators","C1":0.013,"a1":1.036,"b1":0.3,"C2":37.748,"a2":-0.493,"params":[{"id":"alpha","label":"Attack angle, degrees","c":0.548,"d":0.37,"min":30,"max":70,"default":50,"kind":"over90"}],"flag":""},"tt_trap_wings":{"name":"Twisted tape with alternate axes and trapezoidal wings","group":"Twisted tapes","C1":0.625,"a1":0.547,"b1":0.4,"C2":64,"a2":-0.587,"params":[{"id":"dW","label":"Wing depth / tape width, d/W","c":0.113,"d":0.189,"min":0.1,"max":0.3,"default":0.2,"kind":"ratio"}],"flag":""}};
-// JS port of hxcalc.py. Keep the two in step; tests compare them.
-function water(T){const Ts=WATER.T;if(T<Ts[0]||T>Ts[Ts.length-1])throw new Error(`Water properties cover ${Ts[0]}-${Ts[Ts.length-1]} °C, got ${T.toFixed(1)}`);
- const i=Math.min(Math.floor(T-Ts[0]),Ts.length-2),w=(T-Ts[i])/(Ts[i+1]-Ts[i]),p={};
- for(const k of["rho","cp","mu","k"])p[k]=WATER[k][i]+w*(WATER[k][i+1]-WATER[k][i]);p.Pr=p.cp*p.mu/p.k;return p}
-function plainTube(Re,Pr){if(Re<2300)return[3.66,16/Re,"Laminar flow: fully developed, constant wall temperature (Nu = 3.66)"];
- const fD=(0.790*Math.log(Re)-1.64)**-2,Nu=(fD/8)*(Re-1000)*Pr/(1+12.7*Math.sqrt(fD/8)*(Pr**(2/3)-1));
- return[Nu,fD/4,Re>=3000?"":"Transition (2,300 to 3,000): Gnielinski used outside its range"]}
-function twistedTape(Re,Pr,y,td){const a=Math.PI/(Math.PI-4*td),b=(Math.PI+2-2*td)/(Math.PI-4*td);
- const Nu=0.023*Re**0.8*Pr**0.4*(1+0.769/y)*a**0.8*b**0.2,f=0.0791/Re**0.25*(1+2.752/y**1.29)*a**1.75*b**1.25,n=[];
- if(Re<1e4)n.push("Tube Re below 10,000: outside the twisted tape correlation's range");
- if(y<2.5||y>10)n.push("Twist ratio outside about 2.5 to 10: extrapolated");return[Nu,f,n.join("; ")]}
-function cubic(c,x){return((c[0]*x+c[1])*x+c[2])*x+c[3]}
-function insertPowerLaw(key,Re,Pr,geom){const I=INSERTS[key],g=geom||{},n=[];let Nu,f;
- if(I.cubic){const p=I.params[0],x=g.Rp??p.default;Nu=cubic(I.C1,x)*Re**cubic(I.a1,x)*Pr**I.b1;f=cubic(I.C2,x)*Re**cubic(I.a2,x);
-  if(!(x>=p.min&&x<=p.max))n.push(`${p.label} outside the scripts' range ${p.min}-${p.max}`)}
- else{Nu=I.C1*Re**I.a1*Pr**I.b1;f=I.C2*Re**I.a2;
-  for(const p of I.params){const x=g[p.id]??p.default;if(!(x>=p.min&&x<=p.max))n.push(`${p.label} outside the scripts' range ${p.min}-${p.max}`);
-   const v=p.kind==="over90"?x/90:p.kind==="tan_deg"?Math.tan(x*Math.PI/180):x;Nu*=v**p.c;f*=v**p.d}}
- if(I.flag)n.push("Check: "+I.flag);return[Nu,f,n]}
-function smoothRef(Re,Pr){return[0.023*Re**0.8*Pr**0.4,0.184*Re**-0.2]}
-function refTube(Re,Pr){return[0.023*Re**0.8*Pr**0.4,0.0791/Re**0.25]}
-function kern(m,p,Ds,B,Pt,dO,layout,L){const De=layout==="triangular"?4*(Math.sqrt(3)/4*Pt**2-Math.PI*dO**2/8)/(Math.PI*dO/2):4*(Pt**2-Math.PI*dO**2/4)/(Math.PI*dO);
- const As=Ds*(Pt-dO)*B/Pt,Gs=m/As,Re=Gs*De/p.mu,h=0.36*p.k/De*Re**0.55*p.Pr**(1/3),Nb=Math.max(Math.round(L/B)-1,0),
- f=Math.exp(0.576-0.19*Math.log(Re)),dP=f*Gs**2*(Nb+1)*Ds/(2*p.rho*De);
- return{h,Re,dP,De,Nb,note:Re>=2e3&&Re<=1e6?"":"Shell Re outside 2,000 to 1,000,000 (Kern range)"}}
-const TABOREK={30:[[[0.321,-0.388,0.372,-0.123],[0.321,-0.388,0.486,-0.152],[0.593,-0.477,4.570,-0.476],[1.360,-0.657,45.100,-0.973],[1.400,-0.667,48.000,-1.000]],[1.450,0.519,7.00,0.500]],
- 45:[[[0.370,-0.396,0.303,-0.126],[0.370,-0.396,0.333,-0.136],[0.730,-0.500,3.500,-0.476],[0.498,-0.656,26.200,-0.913],[1.550,-0.667,32.000,-1.000]],[1.930,0.500,6.59,0.520]],
- 90:[[[0.370,-0.395,0.391,-0.148],[0.107,-0.266,0.0815,0.022],[0.408,-0.460,6.0900,-0.602],[0.900,-0.631,32.1000,-0.963],[0.970,-0.667,35.000,-1.000]],[1.187,0.370,6.30,0.378]]};
-function bellDelaware(m,p,Ds,B,Pt,dO,angle,L,Nt,cut,dbb){const A=parseInt(angle),[rows,[a3,a4,b3,b4]]=TABOREK[A],dtb=0.4e-3;
- const[Xt,Xl]={30:[Pt,Math.sqrt(3)/2*Pt],45:[Math.SQRT2*Pt,Pt/Math.SQRT2],90:[Pt,Pt]}[A];
- const lc=cut*Ds,dsb=3.1e-3+0.004*Ds,Dotl=Ds-dbb,Dctl=Dotl-dO,gap=A===45?2*(Pt-dO):(Xt-dO),Aocr=(Ds-Dotl+Dctl/Xt*gap)*B;
- const thb=2*Math.acos(1-2*lc/Ds),thc=2*Math.acos((Ds-2*lc)/Dctl),Fw=thc/(2*Math.PI)-Math.sin(thc)/(2*Math.PI),Fc=1-2*Fw;
- const Aosb=Math.PI*Ds*dsb/2*(1-thb/(2*Math.PI)),Aotb=Math.PI*dO*dtb*Nt*(1-Fw)/2,rs=Aosb/(Aosb+Aotb),rlm=(Aosb+Aotb)/Aocr;
- const Gs=m/Aocr,Re=Gs*dO/p.mu,k=Re>=1e4?0:Re>=1e3?1:Re>=1e2?2:Re>=10?3:4,[a1,a2,b1,b2]=rows[k];
- const a=a3/(1+0.14*Re**a4),b=b3/(1+0.14*Re**b4),j=a1*(1.33/(Pt/dO))**a*Re**a2,fid=b1*(1.33/(Pt/dO))**b*Re**b2;
- const Jc=0.55+0.72*Fc,Jl=0.44*(1-rs)+(1-0.44*(1-rs))*Math.exp(-2.2*rlm),h=j*p.cp*Gs*p.Pr**(-2/3)*Jc*Jl;
- const Nb=Math.max(Math.round(L/B)-1,1),Nrcc=(Ds-2*lc)/Xl,Nrcw=0.8/Xl*(lc-0.5*(Ds-Dctl));
- const Afrw=Ds**2/4*(thb/2-(1-2*lc/Ds)*Math.sin(thb/2)),Aow=Afrw-Math.PI/4*dO**2*Fw*Nt,Gw=m/Math.sqrt(Aocr*Aow);
- const dPb=2*fid*Gs**2*Nrcc/p.rho,dPw=(2+0.6*Nrcw)*Gw**2/(2*p.rho),zl=Math.exp(-1.33*(1+rs)*rlm**(-0.15*(1+rs)+0.8));
- const dP=((Nb-1)*dPb+Nb*dPw)*zl+2*dPb*(1+Nrcw/Nrcc),n=[];
- if(Re<100)n.push("Shell Re below 100: window pressure drop uses the turbulent form");
- if(!(Aow>0)||!(Fc>0))n.push("Baffle window geometry is not physical for these inputs");
- return{h,Re,dP,Nb,Jc,Jl,zeta_l:zl,note:n.join("; ")}}
-function eff(NTU,Cr,passes){if(passes===1){if(Math.abs(1-Cr)<1e-9)return NTU/(1+NTU);const e=Math.exp(-NTU*(1-Cr));return(1-e)/(1-Cr*e)}
- const s=Math.sqrt(1+Cr**2),e=Math.exp(-NTU*s);return 2/(1+Cr+s*(1+e)/(1-e))}
-const DEFAULTS={di:0.0157,do:0.01905,L:3,Nt:100,passes:1,Pt:0.0254,layout:"triangular",angle:30,shell_method:"bell_delaware",cut:0.25,d_bb:0.015,Ds:0.337,B:0.15,kw:16,Rf_i:0,Rf_o:0,
- insert:"twisted_tape",geom:{},f_type:"darcy",y:4,t:0.0008,m_t:12,Tt_in:20,m_s:4,Ts_in:80};
-function rate(o){const d={...DEFAULTS,...o};let To=d.Tt_in,So=d.Ts_in,pt,ps,u,Re,Nu,f,nt,hi,dP,sh,Uo,Ao,Ct,Cs,NTU,ep,Q;
- for(let it=0;it<30;it++){pt=water(0.5*(d.Tt_in+To));ps=water(0.5*(d.Ts_in+So));
-  u=d.m_t/(pt.rho*Math.PI*d.di**2/4*(d.Nt/d.passes));Re=pt.rho*u*d.di/pt.mu;
-  if(d.insert==="twisted_tape")[Nu,f,nt]=twistedTape(Re,pt.Pr,d.y,d.t/d.di);
-  else if(INSERTS[d.insert]){let fr,nl;[Nu,fr,nl]=insertPowerLaw(d.insert,Re,pt.Pr,d.geom);f=d.f_type==="darcy"?fr/4:fr;nt=nl.join("; ")}
-  else[Nu,f,nt]=plainTube(Re,pt.Pr);
-  hi=Nu*pt.k/d.di;dP=(4*f*d.L*d.passes/d.di+4*d.passes)*pt.rho*u**2/2;
-  sh=d.shell_method==="kern"?kern(d.m_s,ps,d.Ds,d.B,d.Pt,d.do,d.layout,d.L):bellDelaware(d.m_s,ps,d.Ds,d.B,d.Pt,d.do,d.angle,d.L,d.Nt,d.cut,d.d_bb);Ao=Math.PI*d.do*d.L*d.Nt;
-  const Rw=d.do*Math.log(d.do/d.di)/(2*d.kw);Uo=1/(d.do/(d.di*hi)+d.Rf_i*d.do/d.di+Rw+d.Rf_o+1/sh.h);
-  Ct=d.m_t*pt.cp;Cs=d.m_s*ps.cp;const Cmin=Math.min(Ct,Cs),Cmax=Math.max(Ct,Cs);NTU=Uo*Ao/Cmin;ep=eff(NTU,Cmin/Cmax,d.passes);
-  Q=ep*Cmin*(d.Ts_in-d.Tt_in);const nT=d.Tt_in+Q/Ct,nS=d.Ts_in-Q/Cs,done=Math.abs(nT-To)<1e-6&&Math.abs(nS-So)<1e-6;To=nT;So=nS;if(done)break}
- let Nu0,f0;if(INSERTS[d.insert]){[Nu0,f0]=smoothRef(Re,pt.Pr);if(d.f_type==="darcy")f0/=4}else[Nu0,f0]=refTube(Re,pt.Pr);
- return{Q_kW:Q/1e3,Tt_out:To,Ts_out:So,Re_t:Re,u_t:u,Nu_t:Nu,f_t:f,h_i:hi,dP_t_kPa:dP/1e3,Re_s:sh.Re,h_o:sh.h,dP_s_kPa:sh.dP/1e3,Nb:sh.Nb,
-  U_o:Uo,A_o:Ao,NTU,eps:ep,Nu_ratio:Nu/Nu0,f_ratio:f/f0,PEC:(Nu/Nu0)/(f/f0)**(1/3),Q_tube_kW:Ct*(To-d.Tt_in)/1e3,Q_shell_kW:Cs*(d.Ts_in-So)/1e3,notes:[nt,sh.note].filter(Boolean)}}
-
-const SURR={"inputs":["m_t","m_s","y","Ts_in"],"lo":[10.0,2.0,2.5,60.0],"hi":[20.0,8.0,10.0,90.0],"hidden":6,"fixed":"all other inputs at the calculator defaults (Bell-Delaware, 30 deg layout, one tube pass); twisted tape, t = 0.8 mm","outputs":{"U_o":{"params":[0.084770883,0.0826908,-0.014179697,0.042477522,0.049309045,-1.3864758,-0.020419349,-0.0094367099,-0.20868751,-0.27585418,0.013411094,0.20924959,-0.083333739,0.081020214,-0.97680774,0.009369385,0.53553893,-0.082784589,-0.011240579,0.025176679,-0.11439088,0.70061663,0.010898695,0.0039639494,0.26884706,-4.371721,-0.91369256,-4.51766,1.9825637,0.7737995,6.7369059,-180.36854,-0.5673341,255.81853,7.7497914,1.5477256,65.030104],"log_mean":7.389621971770929,"log_sd":0.12574299087696408,"test_R2":0.9999934096526321,"test_mean_abs_err_pct":0.022775830584007044,"test_max_abs_err_pct":0.17685320061107124},"dP_t_kPa":{"params":[-0.0029970954,-0.0020055783,-0.6689361,-0.0030973934,-0.36827397,-0.0014315706,0.0042320504,0.0049509744,0.010718585,0.0015550791,2.0245563,-0.0015497078,-0.07266592,-0.34542268,-0.027896138,0.0068404602,0.071320299,0.33212217,0.026307543,-0.010569821,0.27349912,0.0023660419,-0.015678129,-0.006493135,-3.2732102,-3.0139183,5.4635003,-2.0388382,2.6315203,-0.24685962,69.372008,-247.73779,-111.27704,-35.219743,-122.16646,2.941476,21.474953],"log_mean":1.7652036297191234,"log_sd":0.37468352523831727,"test_R2":0.9999998874557819,"test_mean_abs_err_pct":0.007358161515106228,"test_max_abs_err_pct":0.04128546354064122}}};
-{
-const $=id=>document.getElementById(id);
-{const gs={};for(const[k,v]of Object.entries(INSERTS))(gs[v.group]??=[]).push([k,v]);
- $("insert").insertAdjacentHTML("beforeend",Object.entries(gs).map(([g,a])=>`<optgroup label="${g}">${a.map(([k,v])=>`<option value="${k}">${v.name}${v.flag?" (check)":""}</option>`).join("")}</optgroup>`).join(""))}
-const PAPER_TEF={div_conical:7.171,cd_conical:3.927,corsqtt:3.294,cr_tt:2.509,twisted_cross_baffles:2.22,circular_rings:2.116,alt_twisted_baffles_k:2.113,twisted_baffles:2.062,crsqtt:2.0,conv_conical:1.977,cw_separate:1.361,straight_baffles:1.065,straight_alt_baffles:1.005,straight_cross_baffles:0.866};
-const nameOf=k=>INSERTS[k]?.name??(k==="twisted_tape"?"Twisted tape":"Plain tube");
-function renderGeom(k,g){const el=$("geom");el.dataset.k=k;const I=INSERTS[k];g=g||{};
- el.innerHTML=I?I.params.map(p=>`<label>${p.label} (${p.min} to ${p.max})<input type="number" data-g="${p.id}" step="${p.id==="N"?2:Math.max((p.max-p.min)/20,0.001).toPrecision(1)}" value="${g[p.id]??p.default}"></label>`).join(""):"";
- for(const e of document.querySelectorAll(".tt"))e.style.display=k==="twisted_tape"?"":"none";$("ftype-l").style.display=I?"":"none"}
-const F=[["insert",null],["y",1],["t_mm",1e-3,"t"],["m_t",1],["Tt_in",1],["m_s",1],["Ts_in",1],["Nt",1],["passes",1],["L",1],["di_mm",1e-3,"di"],["do_mm",1e-3,"do"],["kw",1],["Pt_mm",1e-3,"Pt"],["shell_method",null],["angle",null],["cut_pc",1e-2,"cut"],["dbb_mm",1e-3,"d_bb"],["Ds_mm",1e-3,"Ds"],["B_mm",1e-3,"B"],["Rfi_k",1e-3,"Rf_i"],["Rfo_k",1e-3,"Rf_o"],["f_type",null]];
-const PRESETS={"Defaults":{},"High flow":{m_t:18,m_s:7},"Tight twist":{y:2.5},"Loose twist":{y:10},"Fouled":{Rf_i:1.76e-4,Rf_o:1.76e-4}};
-const KEY="hx-tt-inputs-v2";
-const fmt=(v,d=1)=>Number(v).toLocaleString("en-US",{maximumFractionDigits:d,minimumFractionDigits:d});
-function fill(o){for(const[id,s,k]of F){const key=k||id,v=o[key];if(v===undefined)continue;$(id).value=s?+(v/s).toPrecision(6):v}if(!$("insert").value)$("insert").value=DEFAULTS.insert;renderGeom($("insert").value,o.geom)}
-function read(){const o={};for(const[id,s,k]of F){const el=$(id);o[k||id]=s?parseFloat(el.value)*s:el.value}o.passes=parseInt($("passes").value);o.angle=parseInt($("angle").value);o.layout=o.angle===30?"triangular":"square";o.Nt=Math.round(o.Nt);if($("geom").dataset.k!==o.insert)renderGeom(o.insert,{});o.geom={};for(const e of $("geom").querySelectorAll("input"))o.geom[e.dataset.g]=parseFloat(e.value);return o}
-$("presets").innerHTML=Object.keys(PRESETS).map(n=>`<button type="button" data-p="${n}">${n}</button>`).join("");
-$("presets").onclick=e=>{const n=e.target.dataset.p;if(!n)return;fill({...DEFAULTS,...PRESETS[n]});run()};
-$("reset").onclick=()=>{fill(DEFAULTS);run()};
-let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
-fill({...DEFAULTS,...saved});
-// picture
-$("baffles").innerHTML=[0,1,2,3,4,5].map(i=>{const x=130+i*90,top=i%2?70:100,bot=i%2?200:230;return`<line x1="${x}" y1="${top}" x2="${x}" y2="${bot}"/>`}).join("");
-function drawTape(y,on){if(!on){$("tape").setAttribute("d","");return}const H=44*y*0.5,pts=[],pts2=[];for(let x=70;x<=630;x+=2){const w=19*Math.cos(Math.PI*(x-70)/H);pts.push(`${x},${150-w}`);pts2.unshift(`${x},${150+w}`)}$("tape").setAttribute("d","M"+pts.join("L")+"L"+pts2.join("L")+"Z")}
-function ann(name,x){const s=SURR.outputs[name],p=s.params,H=SURR.hidden;const xs=x.map((v,i)=>2*(v-SURR.lo[i])/(SURR.hi[i]-SURR.lo[i])-1);let z=p[6*H];for(let j=0;j<H;j++){let a=p[4*H+j];for(let i=0;i<4;i++)a+=p[j*4+i]*xs[i];z+=p[5*H+j]*Math.tanh(a)}return Math.exp(z*s.log_sd+s.log_mean)}
-const AO=SURR.outputs;
-$("ann-acc").innerHTML=[["U_o","Overall U"],["dP_t_kPa","Tube pressure drop"]].map(([k,l])=>`<div><b>${fmt(AO[k].test_mean_abs_err_pct,2)}%</b><span>${l}: mean error on 150 unseen designs, worst ${fmt(AO[k].test_max_abs_err_pct,2)}%, R² ${AO[k].test_R2.toFixed(5)}</span></div>`).join("");
-$("ann-w").textContent=["U_o","dP_t_kPa"].map(k=>`${k}  μ=${AO[k].log_mean.toPrecision(6)}  σ=${AO[k].log_sd.toPrecision(6)}\n`+AO[k].params.map(v=>v.toPrecision(6)).join(", ")).join("\n\n")+`\n\nInputs in order: ${SURR.inputs.join(", ")}; lo = ${SURR.lo.join(", ")}; hi = ${SURR.hi.join(", ")}\nParameter order: W1 (6×4, row per neuron), b1 (6), w2 (6), b2 (1)`;
-function sweep(base){const svg=$("sweep"),W=svg.clientWidth||600,Hh=300,m={l:44,r:12,t:12,b:36},ys=[],data=[];
- for(let y=2.5;y<=10.001;y+=0.25){try{const r=rate({...base,insert:"twisted_tape",y});data.push([y,r.Nu_ratio,r.f_ratio,r.PEC])}catch(e){}}
- if(!data.length){svg.innerHTML="";return}
- const ymax=Math.ceil(Math.max(...data.map(d=>d[2]))*2)/2,X=v=>m.l+(v-2.5)/7.5*(W-m.l-m.r),Y=v=>Hh-m.b-(v/ymax)*(Hh-m.t-m.b);
- const line=(i,c,w)=>`<polyline fill="none" stroke="${c}" stroke-width="${w}" points="${data.map(d=>X(d[0]).toFixed(1)+","+Y(d[i]).toFixed(1)).join(" ")}"/>`;
- let g="";for(let v=0;v<=ymax;v+=0.5)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${v.toFixed(1)}</text>`;
- for(let v=3;v<=10;v++)g+=`<text x="${X(v)}" y="${Hh-m.b+18}" text-anchor="middle">${v}</text>`;
- g+=`<text x="${W-m.r}" y="${Hh-4}" text-anchor="end">twist ratio y</text><line x1="${m.l}" x2="${W-m.r}" y1="${Y(1)}" y2="${Y(1)}" stroke="var(--ink)" stroke-dasharray="3 4" opacity=".5"/>`;
- const cy=parseFloat($("y").value);if(cy>=2.5&&cy<=10)g+=`<line x1="${X(cy)}" x2="${X(cy)}" y1="${m.t}" y2="${Hh-m.b}" stroke="var(--acc)" stroke-dasharray="2 3"/>`;
- svg.setAttribute("viewBox",`0 0 ${W} ${Hh}`);svg.innerHTML=g+line(2,"var(--mute)",2.5)+line(1,"var(--acc)",3)+line(3,"var(--ink)",2.5)}
-let last=null;
-function run(){const d=read();try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}
- const tk=d.insert==="none"?"twisted_tape":d.insert,tn=nameOf(tk);let r,p,t;try{p=rate({...d,insert:"none"});t=rate({...d,insert:tk});r=d.insert==="none"?p:t}catch(e){$("kpi").innerHTML="";$("notes").innerHTML=`<li>${String(e.message).replace(/[<&]/g,"")}</li>`;return}
- last=d;const tt=d.insert!=="none";
- drawTape(d.y,d.insert==="twisted_tape");$("lt_in").textContent=`${fmt(d.Tt_in)} °C`;$("lt_out").textContent=`${fmt(r.Tt_out)} °C`;$("ls_in").textContent=`shell in ${fmt(d.Ts_in)} °C`;$("ls_out").textContent=`out ${fmt(r.Ts_out)} °C`;$("lpitch").textContent=d.insert==="twisted_tape"?`twisted tape, y = ${fmt(d.y)}`:tt?nameOf(d.insert).toLowerCase():"plain tube";
- const dq=(t.Q_kW/p.Q_kW-1)*100;
- $("kpi").innerHTML=[[fmt(r.Q_kW,0)+" kW","Duty",tt?`+${fmt(dq)}% on plain tubes`:""],[fmt(r.U_o,0),"U, W/m²K (outside area)",""],[fmt(r.dP_t_kPa)+" kPa","Tube pressure drop",tt?`${fmt(t.dP_t_kPa/p.dP_t_kPa,1)}× plain`:""],[fmt(r.dP_s_kPa)+" kPa","Shell pressure drop",""]].map(([b,s,e])=>`<div><b>${b}</b><span>${s}</span>${e?`<br><em>${e}</em>`:""}</div>`).join("");
- $("notes").innerHTML=[...new Set([...p.notes,...t.notes])].map(n=>`<li>${n}</li>`).join("");
- $("cmp-h").textContent=`Plain tubes against ${tn.toLowerCase()} at these conditions`;$("tbl-h").textContent=tn;
- $("cmp-p").textContent=`With ${tn.toLowerCase()}${tk==="twisted_tape"?` at y = ${fmt(d.y)}`:""}, the duty rises by ${fmt(dq)}% and the tube pressure drop is ${fmt(t.dP_t_kPa/p.dP_t_kPa,1)} times higher. The ${tk==="twisted_tape"?"PEC":"TEF"} is ${fmt(t.PEC,2)}, so ${t.PEC>=1?"at equal pumping power the insert still transfers more heat than a plain tube":"at equal pumping power a plain tube would transfer more heat"}.`;
- const AR=["twisted_tape",...Object.keys(INSERTS)].map(k=>{try{return[k,k===tk?t:rate({...d,insert:k,geom:{}})]}catch(e){return null}}).filter(Boolean).sort((a,b)=>b[1].PEC-a[1].PEC);
- $("all").tBodies[0].innerHTML=AR.map(([k,q])=>`<tr${k===tk?' class="cur"':""}><td>${nameOf(k)}${INSERTS[k]?.flag?' <span class="chk">check</span>':""}${k===tk&&INSERTS[k]?" (your geometry)":""}</td><td class="n">${fmt(q.Q_kW,0)}</td><td class="n">${fmt(q.Nu_ratio,2)}</td><td class="n">${fmt(q.f_ratio,1)}</td><td class="n">${fmt(q.PEC,2)}</td><td class="n">${fmt(q.dP_t_kPa,1)}</td><td class="n">${PAPER_TEF[k]?fmt(PAPER_TEF[k],2):""}</td></tr>`).join("");
- $("t3-p").textContent=`Against the paper's Table 3: at tube Re 10,000 the ranking agrees only loosely (rank correlation 0.47 over the 14 inserts with their own Table 3 values). The biggest gap is the conical rings. The paper puts diverging and converging-diverging conical rings first and second, with TEF 7.17 and 3.93, but their own fits give a TEF below 1 at any tube Re from 5,000 to 30,000. Nine more Table 3 rows repeat 0.1172, 0.2272 and 1.000, which looks as if their fits were not applied. At your conditions the tube Re is ${fmt(t.Re_t,0)}.`;
- const B=[["Duty, kW",p.Q_kW,t.Q_kW,0],["U, W/m²K",p.U_o,t.U_o,0],["Tube h, W/m²K",p.h_i,t.h_i,0],["Tube ΔP, kPa",p.dP_t_kPa,t.dP_t_kPa,1]];
- $("bars").innerHTML=B.map(([l,a,b,n])=>{const mx=Math.max(a,b);return`<div class="bar"><span class="t">${l}</span><div class="tr"><i style="width:${a/mx*80}%"></i>${fmt(a,n)} plain</div><div class="tr x"><i style="width:${b/mx*80}%"></i>${fmt(b,n)} insert</div></div>`}).join("");
- const T=[["Duty, kW","Q_kW",1],["Tube outlet, °C","Tt_out",2],["Shell outlet, °C","Ts_out",2],["Tube velocity, m/s","u_t",3],["Tube Re","Re_t",0],["Tube Nu","Nu_t",1],["Tube Fanning f","f_t",5],["Tube h, W/m²K","h_i",0],["Shell Re","Re_s",0],["Shell h, W/m²K","h_o",0],["U, W/m²K","U_o",1],["Area, m²","A_o",2],["NTU","NTU",3],["Effectiveness","eps",3],["Tube ΔP, kPa","dP_t_kPa",2],["Shell ΔP, kPa","dP_s_kPa",2],["Baffles","Nb",0],["Baffle correction Jc","Jc",3],["Leakage correction Jl","Jl",3],["Nu/Nu₀","Nu_ratio",3],["f/f₀","f_ratio",3],["PEC or TEF","PEC",3],["Energy balance, tube/shell kW","Q_tube_kW",1]];
- $("tbl").tBodies[0].innerHTML=T.map(([l,k,n])=>`<tr><td>${l}</td><td class="n">${k==="Q_tube_kW"?fmt(p.Q_tube_kW,1)+" / "+fmt(p.Q_shell_kW,1):fmt(p[k],n)}</td><td class="n">${k==="Q_tube_kW"?fmt(t.Q_tube_kW,1)+" / "+fmt(t.Q_shell_kW,1):fmt(t[k],n)}</td></tr>`).join("");
- const L3=[30,45,90].map(a=>{const q=rate({...d,shell_method:"bell_delaware",angle:a,layout:a===30?"triangular":"square"});return[a,q]});
- const mU=Math.max(...L3.map(z=>z[1].U_o)),mP=Math.max(...L3.map(z=>z[1].dP_s_kPa));
- $("lay-p").textContent=`Bell-Delaware with the same tube count, pitch and baffles. ${tt?tn:"Plain tubes"} in every case.`;
- $("lay").innerHTML=[["U, W/m²K","U_o",mU,0],["Shell ΔP, kPa","dP_s_kPa",mP,2]].map(([l,k,mx,n])=>`<div class="bar"><span class="t">${l}</span>${L3.map(([a,q])=>`<div class="tr${a===d.angle?" x":""}"><i style="width:${q[k]/mx*70}%"></i>${fmt(q[k],n)} at ${a}°</div>`).join("")}</div>`).join("");
- sweep(d);
- const x=[d.m_t,d.m_s,d.y,d.Ts_in],inR=x.every((v,i)=>v>=SURR.lo[i]&&v<=SURR.hi[i]),geomDef=["di","do","L","Nt","passes","Pt","angle","shell_method","cut","d_bb","Ds","B","kw","Rf_i","Rf_o","Tt_in","t"].every(k=>Math.abs((d[k]==null?0:(typeof d[k]==="number"?d[k]:0))-(typeof DEFAULTS[k]==="number"?DEFAULTS[k]:0))<1e-9||d[k]===DEFAULTS[k]);
- if(inR&&geomDef&&d.insert==="twisted_tape"){const u=ann("U_o",x),dp=ann("dP_t_kPa",x);$("ann-live").textContent=`For the inputs above, the equation gives U = ${fmt(u,0)} W/m²K (full model ${fmt(t.U_o,0)}, ${fmt((u/t.U_o-1)*100,2)}%) and tube ΔP = ${fmt(dp,2)} kPa (full model ${fmt(t.dP_t_kPa,2)}, ${fmt((dp/t.dP_t_kPa-1)*100,2)}%).`}
- else $("ann-live").textContent="The equation only covers twisted tape designs with default geometry and the four inputs inside the ranges above. Change the inputs back to see it alongside the full model.";
-}
-$("f").addEventListener("input",run);
-new ResizeObserver(()=>{if(last)sweep(last)}).observe($("sweep"));
-run();
-}
-</script>
-</body>
-</html>
+</main>
+<script src="hx-engine.js"></script><script src="hx-calc.js"></script>
+</body></html>
